@@ -5,12 +5,13 @@ public class Main {
         // Initialize the Patient Management System
         PatientManagementSystem pms = new PatientManagementSystem();
         Scanner scanner = new Scanner(System.in);
-        WaitingList waitingList= new WaitingList();
+        WaitingList waitingList = new WaitingList();
+        ConsoleInput in = new ConsoleInput(scanner);
 
 
         while (true) {
             // Display the menu options
-            System.out.println("\n--- Hosiptal Management System ---");
+            System.out.println("\n--- Hospital Management System ---");
             System.out.println("1. Add Patient");
             System.out.println("2. Schedule Appointment");
             System.out.println("3. Cancel Appointment");
@@ -27,30 +28,21 @@ public class Main {
             System.out.println("14. Exit");
 
 
-            System.out.print("Choose an option: ");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // Consume newline character
+            int choice = in.integer("Choose an option: ", 1, 14);
 
             switch (choice) {
                 case 1:
                     // Add new patient
-                    System.out.print("Enter patient name: ");
-                    String name = scanner.nextLine();
-                    System.out.print("Enter patient age: ");
-                    int age = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
-                    System.out.print("Enter patient email: ");
-                    String email = scanner.nextLine();
-                    System.out.print("Enter priority (higher number means higher priority): ");
-                    int priority = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
+                    String name = in.nonEmpty("Enter patient name: ");
+                    int age = in.integer("Enter patient age: ", 0, 130);
+                    String email = in.nonEmpty("Enter patient email: ");
+                    int priority = in.integer("Enter priority from 0 to 10 (higher number means higher priority): ", 0, 10);
 
                     // Input medical history
                     List<String> medicalHistory = new ArrayList<>();
                     System.out.println("Enter medical history (type 'done' to finish):");
                     while (true) {
-                        System.out.print("Medical History Entry: ");
-                        String historyEntry = scanner.nextLine();
+                        String historyEntry = in.line("Medical History Entry: ");
                         if (historyEntry.equalsIgnoreCase("done")) {
                             break;
                         }
@@ -72,19 +64,14 @@ public class Main {
 
                 case 2:
                     // Schedule an appointment
-                    System.out.print("Enter patient ID to schedule appointment: ");
-                    int patientIDToSchedule = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
-                    System.out.print("Enter appointment date (YYYY-MM-DD): ");
-                    String date = scanner.nextLine();
-                    System.out.print("Enter appointment time (HH:MM AM/PM): ");
-                    String time = scanner.nextLine();
+                    int patientIDToSchedule = in.integer("Enter patient ID to schedule appointment: ", 1, Integer.MAX_VALUE);
+                    String date = in.date("Enter appointment date (YYYY-MM-DD): ");
+                    String time = in.time("Enter appointment time (HH:MM AM/PM): ");
 
                     // Find the patient
                     Patient patientToSchedule = pms.findPatient(patientIDToSchedule);
                     if (patientToSchedule != null) {
                         // Schedule the appointment
-                        Appointment appointment = new Appointment(pms.appointmentRecords.size() + 1, patientToSchedule, date, time);
                         pms.scheduleAppointment(patientIDToSchedule, date, time);
 
                         // Add the visit record for this patient
@@ -99,8 +86,11 @@ public class Main {
 
                 case 3:
                     // Cancel an appointment
-                    System.out.print("Enter patient ID to cancel appointment: ");
-                    int patientIDToCancel = scanner.nextInt();
+                    int patientIDToCancel = in.integer("Enter patient ID to cancel appointment: ", 1, Integer.MAX_VALUE);
+                    if (pms.findPatient(patientIDToCancel) == null) {
+                        System.out.println("Patient not found.");
+                        break;
+                    }
                     pms.cancelAppointment(patientIDToCancel);
                     waitingList.removeFromWaitList(patientIDToCancel); // Removes the specific patient
                     break;
@@ -108,10 +98,8 @@ public class Main {
 
                 case 4:
                     // Add payment for a patient
-                    System.out.print("Enter patient ID to make payment: ");
-                    int patientIDToPay = scanner.nextInt();
-                    System.out.print("Enter payment amount: ");
-                    double paymentAmount = scanner.nextDouble();
+                    int patientIDToPay = in.integer("Enter patient ID to make payment: ", 1, Integer.MAX_VALUE);
+                    double paymentAmount = in.amount("Enter payment amount: ");
 
                     Patient patientPay = pms.findPatient(patientIDToPay);
                     if (patientPay != null) {
@@ -128,16 +116,15 @@ public class Main {
 
                 case 5:
                     // Generate and display report
-                    System.out.print("Enter report type (PATIENT, APPOINTMENT, REVENUE): ");
-                    String reportType = scanner.nextLine();
+                    String reportType = in.line("Enter report type (PATIENT, APPOINTMENT, REVENUE): ");
                     if (reportType.equalsIgnoreCase("PATIENT")) {
-                        System.out.print("Enter patient ID for report: ");
-                        int reportPatientID = scanner.nextInt();
-                        scanner.nextLine(); // Consume newline character
+                        int reportPatientID = in.integer("Enter patient ID for report: ", 1, Integer.MAX_VALUE);
                         Patient reportPatient = pms.findPatient(reportPatientID);
                         if (reportPatient != null) {
                             String patientReport = pms.generateReport("PATIENT", reportPatient);
                             System.out.println(patientReport);
+                        } else {
+                            System.out.println("Patient not found.");
                         }
                     } else if (reportType.equalsIgnoreCase("APPOINTMENT")) {
                         String appointmentReport = pms.generateReport("APPOINTMENT", pms.appointmentRecords);
@@ -174,9 +161,7 @@ public class Main {
                     break;
                 case 10:
                     // Generate bill for a patient
-                    System.out.print("Enter patient ID to generate bill: ");
-                    int patientIDToBill = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
+                    int patientIDToBill = in.integer("Enter patient ID to generate bill: ", 1, Integer.MAX_VALUE);
 
                     // Find the patient
                     Patient patientToBill = pms.findPatient(patientIDToBill);
@@ -185,9 +170,7 @@ public class Main {
                         Billing billing = pms.findBillingRecord(patientToBill);
 
                         // Allow manual input for the billing amount
-                        System.out.print("Enter the billing amount for this patient: $");
-                        double manualBillingAmount = scanner.nextDouble();
-                        scanner.nextLine(); // Consume newline character
+                        double manualBillingAmount = in.amount("Enter the billing amount for this patient: $");
                         billing.setManualBillingAmount(manualBillingAmount); // Set manually entered billing amount
 
                         System.out.println("Bill generated successfully.");
@@ -201,17 +184,13 @@ public class Main {
 
                 case 11:
                     // Reschedule an appointment
-                    System.out.print("Enter the appointment ID to reschedule: ");
-                    int appointmentIDToReschedule = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
+                    int appointmentIDToReschedule = in.integer("Enter the appointment ID to reschedule: ", 1, Integer.MAX_VALUE);
 
                     // Find the appointment
                     Appointment appointmentToReschedule = pms.findAppointment(appointmentIDToReschedule);
                     if (appointmentToReschedule != null) {
-                        System.out.print("Enter the new appointment date (YYYY-MM-DD): ");
-                        String newDate = scanner.nextLine();
-                        System.out.print("Enter the new appointment time (HH:MM AM/PM): ");
-                        String newTime = scanner.nextLine();
+                        String newDate = in.date("Enter the new appointment date (YYYY-MM-DD): ");
+                        String newTime = in.time("Enter the new appointment time (HH:MM AM/PM): ");
 
                         // Reschedule the appointment
                         appointmentToReschedule.reschedule(newDate, newTime);
@@ -223,14 +202,11 @@ public class Main {
 
                 case 12:
                     // Update contact information
-                    System.out.print("Enter patient ID to update contact information: ");
-                    int patientIDToUpdate = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
+                    int patientIDToUpdate = in.integer("Enter patient ID to update contact information: ", 1, Integer.MAX_VALUE);
 
                     Patient patientToUpdate = pms.findPatient(patientIDToUpdate);
                     if (patientToUpdate != null) {
-                        System.out.print("Enter new contact information: ");
-                        String newContactInfo = scanner.nextLine();
+                        String newContactInfo = in.nonEmpty("Enter new contact information: ");
                         patientToUpdate.updateContactInfo(newContactInfo);
                         System.out.println("Contact information updated successfully for " + patientToUpdate.getName());
                     } else {
@@ -240,9 +216,7 @@ public class Main {
 
                 case 13:
                     // Search for a patient by ID
-                    System.out.print("Enter patient ID to search: ");
-                    int patientIDToSearch = scanner.nextInt();
-                    scanner.nextLine(); // Consume newline character
+                    int patientIDToSearch = in.integer("Enter patient ID to search: ", 1, Integer.MAX_VALUE);
 
                     // Find the patient
                     Patient patientToSearch = pms.findPatient(patientIDToSearch);

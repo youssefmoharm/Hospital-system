@@ -35,8 +35,7 @@ public class PatientManagementSystem {
             return patient;
         }
 
-        // If patient is not found in the BST, print an error message and return null
-        System.out.println("Patient not found.");
+        // Not found: callers decide how to report it (avoids printing the message twice)
         return null;
     }
 
@@ -54,18 +53,20 @@ public class PatientManagementSystem {
 
 
     // Cancel an appointment for a patient
-    public void cancelAppointment(int patientID) {
+    /** Cancels the patient's first active (scheduled or rescheduled) appointment. */
+    public boolean cancelAppointment(int patientID) {
         Patient patient = findPatient(patientID);
         if (patient != null) {
             for (int i = 0; i < appointmentRecords.size(); i++) {
                 Appointment appointment = appointmentRecords.get(i);
-                if (appointment.getPatient().getPatientID() == patientID && appointment.getStatus().equals("Scheduled")) {
+                if (appointment.getPatient().getPatientID() == patientID && !appointment.getStatus().equals("Cancelled")) {
                     appointment.cancel();
-                    break;
+                    return true;
                 }
             }
-
+            System.out.println("No active appointment found for " + patient.getName() + ".");
         }
+        return false;
     }
 
 

@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        java: ["17", "21"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Compile
+        run: javac -d out *.java test/*.java
+      - name: Unit tests
+        run: java -ea -cp out HospitalSystemTest
+      - name: Scripted CLI session
+        run: |
+          printf '1\nAmina\nabc\n34\namina@example.com\n7\ndone\n10\n1\n200\n4\n1\n50\n5\nREVENUE\n14\n' | java -cp out Main | tee session.log
+          grep -q 'Total Revenue: \$50.00' session.log

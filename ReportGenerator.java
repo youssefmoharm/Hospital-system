@@ -13,6 +13,7 @@ public class ReportGenerator {
     }
 
     // Generate the report based on the reportType
+    @SuppressWarnings("unchecked") // data type is fixed by reportType
     public String generateReport() {
         switch (reportType) {
             case "PATIENT":
@@ -54,7 +55,7 @@ public class ReportGenerator {
         String report = "Appointment Report\n";
         report = report + "=================\n";
 
-// Sort appointments by date using Quick Sort
+        // Sort appointments by date (bubble sort; ISO dates compare correctly as strings)
         List<Appointment> sortedAppointments = new ArrayList<>(appointments);
         sortAppointments(sortedAppointments);
 //
@@ -84,7 +85,7 @@ public class ReportGenerator {
         return report.toString();
     }
 
-    // Quick Sort for Appointments (Sorting by appointment date)
+    // Bubble sort for appointments, by date then time
     private void sortAppointments(List<Appointment> appointments) {
         for (int i = 0; i < appointments.size() - 1; i++) {
             for (int j = 0; j < appointments.size() - i - 1; j++) {
