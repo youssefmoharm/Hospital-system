@@ -5,6 +5,10 @@
 
 A Java application for running the front desk of a small hospital: registering patients, scheduling appointments, keeping a priority waiting list, billing, and generating reports. It has a console version and a Swing GUI, and is built on hand-written data structures (a binary search tree and a linked priority queue).
 
+![Swing GUI showing the priority waiting list](docs/gui-waiting-list.png)
+
+*The Swing GUI with three sample patients. The waiting list puts the priority-8 patient first.*
+
 The full write-up is in [`Hospital_Management_System_Report.pdf`](Hospital_Management_System_Report.pdf).
 
 ## Features
@@ -36,6 +40,31 @@ java -ea -cp out HospitalSystemTest
 ```
 
 `test/HospitalSystemTest.java` has 30 dependency-free checks. They cover the BST, the priority queue, appointments, report sorting, billing, revenue and input validation. GitHub Actions runs them on Java 17 and 21, plus a scripted console session.
+
+## How a visit flows
+
+1. **Register** the patient. They get an ID and join the waiting list at their priority.
+2. **Schedule** an appointment for that ID. The date and time are checked before saving.
+3. **Bill** the patient, then **take payments** until the balance is zero.
+4. **Report** on a patient, on all appointments in date order, or on total revenue.
+
+A short console session:
+
+```text
+--- Hospital Management System ---
+Choose an option: 1
+Enter patient name: Omar Hassan
+Enter patient age: 61
+Enter patient email: omar@example.com
+Enter priority (higher number means higher priority): 8
+Patient added successfully. Your ID is 1
+Omar Hassan has been added to the waiting list with priority 8.
+Choose an option: 2
+Enter patient ID to schedule appointment: 1
+Enter appointment date (YYYY-MM-DD): 2026-12-20
+Enter appointment time (HH:MM AM/PM): 9:30 AM
+Appointment scheduled for Omar Hassan on 2026-12-20 at 9:30 AM
+```
 
 ## Data structures
 
