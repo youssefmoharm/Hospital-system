@@ -70,7 +70,7 @@ Appointment scheduled for Omar Hassan on 2026-12-20 at 9:30 AM
 
 | Structure | Class | Used for | Cost |
 |---|---|---|---|
-| Binary search tree | `PatientBST` (in `Patient.java`) | Patients keyed by ID, in-order listing | O(log n) average lookup |
+| Binary search tree | `PatientBST` (`PatientBST.java`) | Patients keyed by ID, in-order listing | O(log n) average lookup |
 | Linked priority queue | `Queue`, `WaitingList` | Waiting list ordered by priority | O(n) insert, O(1) peek |
 | Bubble sort | `ReportGenerator` | Appointment report by date | O(n²) |
 
@@ -81,7 +81,8 @@ Appointment scheduled for Omar Hassan on 2026-12-20 at 9:30 AM
 | `Main.java` | Console menu |
 | `HospitalManagementGUI.java` | Swing interface |
 | `PatientManagementSystem.java` | Ties patients, appointments and billing together |
-| `Patient.java` | Patient model and `PatientBST` |
+| `Patient.java` | Patient model |
+| `PatientBST.java` | Binary search tree of patients keyed by ID |
 | `Appointment.java`, `Billing.java` | Appointment and billing models |
 | `Queue.java`, `WaitingList.java` | Priority waiting list |
 | `ReportGenerator.java` | Patient, appointment and revenue reports |

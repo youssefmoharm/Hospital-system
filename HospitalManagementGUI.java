@@ -5,8 +5,8 @@ import java.awt.event.ActionListener;
 import java.util.List;
 
 public class HospitalManagementGUI extends JFrame {
-    private PatientManagementSystem pms;
-    private WaitingList waitingList;
+    private transient PatientManagementSystem pms;
+    private transient WaitingList waitingList;
     private JTextArea displayArea;
 
     public HospitalManagementGUI() {
