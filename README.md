@@ -107,3 +107,7 @@ Appointment scheduled for Omar Hassan on 2026-12-20 at 9:30 AM
 ## Author
 
 Youssef Moharm, [GitHub](https://github.com/youssefmoharm)
+
+## Licence
+
+[MIT](LICENSE)
